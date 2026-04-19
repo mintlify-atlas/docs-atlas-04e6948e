@@ -1,0 +1,48 @@
+---
+title: "GitNotes configuration: env vars and localStorage keys"
+description: "All user-facing configuration options for GitNotes: the two Vite environment variables, localStorage keys the app reads and writes, and mode detection logic."
+---
+
+GitNotes has no configuration file. All runtime behavior is controlled by two Vite environment variables that you set at build time, and by values the application reads from and writes to the browser's `localStorage` at runtime. When neither environment variable is present — or when they contain placeholder strings — the app automatically switches to Demo Mode and stores everything locally in the browser.
+
+## Environment variables
+
+These variables must be set before the Vite build (or in a `.env` file during local development). Both are required to enable Cloud Mode; if either is absent or contains a placeholder value, GitNotes falls back to offline/Demo Mode.
+
+<ParamField query="VITE_SUPABASE_URL" type="string">
+  The base URL of your Supabase project (e.g. `https://xxxx.supabase.co`). Obtain this from **Project Settings > API > Project URL** in the Supabase dashboard.
+</ParamField>
+
+<ParamField query="VITE_SUPABASE_ANON_KEY" type="string">
+  The anon/public API key for your Supabase project. Obtain this from **Project Settings > API > anon public** in the Supabase dashboard. This key is safe to expose in a browser bundle.
+</ParamField>
+
+## localStorage keys
+
+The following keys are read and written by GitNotes directly in the browser. Clearing them resets the relevant state to its defaults.
+
+| Key | Type | Description |
+|---|---|---|
+| `gitnotes_secret_key` | string | Your UUID secret key. Auto-loaded on startup to restore your session without re-entering the key manually. |
+| `gitnotes_theme` | string | Active UI theme. One of `orange`, `green`, or `blue`. |
+| `gitnotes_offline_v2` | JSON string | All repository and file data when running in offline/Demo Mode. Seeded from `constants.ts` on first load; updated on every create, edit, or delete operation. |
+
+## Cloud Mode detection (`isSupabaseConfigured`)
+
+The following logic in `lib/supabase.ts` determines whether the app connects to Supabase or falls back to localStorage:
+
+```ts
+export const isSupabaseConfigured = !!(
+  supabaseUrl &&
+  supabaseAnonKey &&
+  // Check against common placeholder values to avoid connecting to non-existent backends
+  !supabaseUrl.includes('your-project-id') &&
+  !supabaseUrl.includes('your_supabase_project_url')
+);
+```
+
+Both `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` must be set to non-empty strings that do not contain the placeholder substrings `your-project-id` or `your_supabase_project_url`. Any other value causes `isSupabaseConfigured` to be `false` and the app runs entirely offline.
+
+<Note>
+  There is no config file — all configuration is via environment variables and browser storage. To reset Demo Mode data, clear the `gitnotes_offline_v2` key from `localStorage` in your browser's DevTools.
+</Note>

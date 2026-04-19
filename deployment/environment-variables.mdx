@@ -1,0 +1,81 @@
+---
+title: "GitNotes Vite environment variables reference"
+description: "Configure GitNotes with two Vite environment variables that connect it to your Supabase backend. Without them, the app runs in localStorage-only Demo Mode."
+---
+
+GitNotes requires exactly two environment variables to connect to your Supabase backend. Both are optional — if either is missing or contains a placeholder value, the app silently falls back to Demo Mode, storing all data in browser localStorage. This reference describes what each variable does, how Vite handles them, and what happens when they are absent.
+
+## Variables
+
+<ParamField path="VITE_SUPABASE_URL" type="string">
+  Your Supabase project URL, found in **Project Settings > API** under **Project URL**.
+
+  **Required:** No — the app falls back to Demo Mode without it.
+
+  **Example:**
+  ```
+  https://abcdefghijkl.supabase.co
+  ```
+</ParamField>
+
+<ParamField path="VITE_SUPABASE_ANON_KEY" type="string">
+  Your Supabase project's anon/public API key, found in **Project Settings > API** under **Project API keys > anon public**.
+
+  **Required:** No — the app falls back to Demo Mode without it.
+
+  **Example:**
+  ```
+  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+  ```
+</ParamField>
+
+## How Vite handles environment variables
+
+Vite only exposes environment variables prefixed with `VITE_` to browser code. At build time, Vite replaces `import.meta.env.VITE_*` references with the literal values from your `.env` file or your hosting provider's environment variable settings. Variables without the `VITE_` prefix are never sent to the browser.
+
+This means environment variables in GitNotes are **build-time constants**, not runtime configuration. If you change them, you must rebuild and redeploy the app.
+
+## How GitNotes validates the variables
+
+GitNotes checks both variables before attempting to connect to Supabase. From `lib/supabase.ts`:
+
+```typescript
+export const isSupabaseConfigured = !!(
+  supabaseUrl &&
+  supabaseAnonKey &&
+  !supabaseUrl.includes('your-project-id') &&
+  !supabaseUrl.includes('your_supabase_project_url')
+);
+```
+
+The check requires that:
+1. Both variables are non-empty strings.
+2. `VITE_SUPABASE_URL` does not contain the placeholder strings `your-project-id` or `your_supabase_project_url`.
+
+This prevents the app from attempting to connect to a non-existent backend when someone clones the repo without configuring their own credentials.
+
+## Local development
+
+Create a `.env` file in the root of your GitNotes project:
+
+```bash
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key-here
+```
+
+Replace the placeholder values with your actual Supabase credentials. Then run `npm run dev` to start the development server with cloud sync enabled.
+
+<Warning>
+  Never commit your `.env` file to version control. It is listed in `.gitignore` by default, but double-check before pushing to a public repository. The anon key is a low-privilege public key, but your `VITE_SUPABASE_URL` combined with it could allow others to read or write to your database if Row-Level Security policies are not in place.
+</Warning>
+
+## What happens without environment variables
+
+When `isSupabaseConfigured` is `false`, the app operates in Demo Mode:
+
+- A yellow **Demo Mode** badge appears on the login screen.
+- All data is stored in browser localStorage under the key `gitnotes_offline_v2`.
+- All features work normally — creating repos, editing files, viewing graphs — but data is local to the current browser.
+- No network requests are made to Supabase.
+
+See [Offline and Demo Mode](/deployment/offline-mode) for full details on how localStorage fallback works.

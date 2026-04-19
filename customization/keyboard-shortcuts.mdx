@@ -1,0 +1,30 @@
+---
+title: "GitNotes keyboard shortcuts and hotkey reference"
+description: "GitNotes supports keyboard shortcuts for global search and wikilink insertion. Learn the available hotkeys to navigate and write notes faster."
+---
+
+GitNotes includes keyboard shortcuts for the most common actions. The primary shortcut opens global search, letting you jump to any note across all your repositories instantly.
+
+## Global shortcuts
+
+| Shortcut | Action | Requirement |
+|---|---|---|
+| `Cmd+K` / `Ctrl+K` | Open global search | Must be logged in |
+
+The `Cmd+K` shortcut is registered in `App.tsx` via a `window` keydown listener. It only activates when you are authenticated (a secret key is loaded). You can also trigger global search by clicking the **CMD+K** button in the page footer.
+
+## Editor shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `[[` (type two brackets) | Open the link selector to insert a `[[wikilink]]` |
+
+Typing `[[` in the Markdown editor opens the link selector modal, where you can search for and select any file in your repositories to create a wikilink.
+
+## Closing modals
+
+Press `Escape` to close the global search overlay and other modals.
+
+<Note>
+  GitNotes is a focused single-purpose tool. The keyboard shortcut set is intentionally minimal — Cmd+K for search and `[[` for linking cover the most frequent navigation actions.
+</Note>

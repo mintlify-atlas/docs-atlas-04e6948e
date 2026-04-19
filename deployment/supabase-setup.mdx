@@ -1,0 +1,94 @@
+---
+title: "Set up a Supabase backend for GitNotes cloud sync"
+description: "Create a free Supabase project and initialize the GitNotes database schema to enable persistent cloud storage and anonymous key-based authentication."
+---
+
+GitNotes uses Supabase as its cloud backend — a free, open-source Firebase alternative built on PostgreSQL. By completing this setup, you'll have a private database that stores your repositories and files, isolated per secret key. No account registration is required in GitNotes itself; authentication is zero-knowledge, using a cryptographic key you generate in the app.
+
+## Prerequisites
+
+- A free account at [supabase.com](https://supabase.com). The free tier includes 500 MB of database storage and 50,000 monthly active users, which is more than sufficient for personal use.
+
+## Steps
+
+<Steps>
+  <Step title="Create a new Supabase project">
+    After signing in, click **New project**. Give it any name (for example, `gitnotes`), choose the region closest to you, and set a strong database password. Click **Create new project** and wait for provisioning to complete (about 30 seconds).
+  </Step>
+
+  <Step title="Open the SQL Editor">
+    In the left sidebar, click **SQL Editor**.
+  </Step>
+
+  <Step title="Run the GitNotes schema">
+    Click **New query**, paste the full schema below, and click **Run**.
+
+    ```sql
+    -- Enable UUID extension
+    create extension if not exists "uuid-ossp";
+
+    -- Repositories Table
+    create table repositories (
+      id uuid default uuid_generate_v4() primary key,
+      owner_id text not null,
+      name text not null,
+      description text,
+      is_private boolean default true,
+      updated_at timestamp with time zone default timezone('utc'::text, now()),
+      stars int default 0,
+      language text default 'Markdown'
+    );
+
+    -- Files Table
+    create table files (
+      id uuid default uuid_generate_v4() primary key,
+      repo_id uuid references repositories(id) on delete cascade,
+      owner_id text not null,
+      name text not null,
+      content text,
+      language text default 'markdown',
+      size int default 0,
+      updated_at timestamp with time zone default timezone('utc'::text, now())
+    );
+
+    -- Indexes
+    create index idx_owner_repos on repositories(owner_id);
+    create index idx_repo_files on files(repo_id);
+    ```
+
+    You should see a success message. This creates two tables and two indexes in your database.
+  </Step>
+
+  <Step title="Open Project Settings > API">
+    In the left sidebar, click **Project Settings**, then **API**.
+  </Step>
+
+  <Step title="Copy your Project URL">
+    Under **Project URL**, copy the URL shown. It looks like `https://abcdefghijkl.supabase.co`. This is your `VITE_SUPABASE_URL`.
+  </Step>
+
+  <Step title="Copy your anon public key">
+    Under **Project API keys**, copy the **anon public** key. This is your `VITE_SUPABASE_ANON_KEY`.
+
+    <Note>
+      Keep these two values ready — you'll paste them as environment variables when deploying to Vercel or into your local `.env` file.
+    </Note>
+  </Step>
+</Steps>
+
+## What the schema creates
+
+The schema sets up two tables:
+
+- **`repositories`** — stores each repository with its name, description, privacy flag, star count, and language. Every row is tagged with an `owner_id` (your secret key), so only requests carrying that key can read or write it.
+- **`files`** — stores individual markdown files. Each file references a repository via `repo_id`. The `on delete cascade` constraint means deleting a repository automatically deletes all its files.
+
+The two indexes (`idx_owner_repos` and `idx_repo_files`) make lookups fast as your data grows.
+
+## How data isolation works
+
+GitNotes does not use Supabase Auth accounts. Instead, when you log in to GitNotes you generate (or provide) a secret key. Every API request injects this key as a custom `x-gitnotes-key` HTTP header and uses it in an `.eq('owner_id', secretKey)` filter on every query. Each key acts as a private namespace — no two users can see each other's data as long as their keys are different. No PostgreSQL Row-Level Security policies are required by the default schema, though you can add them as an extra layer of defense if desired.
+
+<Warning>
+  Your secret key is the only credential that gates access to your data. Store it somewhere safe. There is no account recovery mechanism — if you lose it, you cannot retrieve your notes.
+</Warning>

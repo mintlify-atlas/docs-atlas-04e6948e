@@ -1,0 +1,93 @@
+---
+title: "Neural Constellation Engine: knowledge graph views"
+description: "GitNotes renders wikilink connections as a force-directed graph. Sector view shows one module; Galaxy view reveals cross-repo links without graph explosion."
+---
+
+The knowledge graph, called the **Neural Constellation Engine** in the GitNotes UI, visualizes the wikilink relationships between your notes as an interactive node graph. It is accessible from any module view by switching to the Constellation View (the network icon in the top toolbar). The graph is rendered using React Flow with a Dagre layout engine and is only available on tablet and desktop screens.
+
+## Two graph modes
+
+<CardGroup cols={2}>
+  <Card title="Sector View (Local)" icon="circle-dot">
+    Shows only the files that belong to the currently active repository. Nodes are colored by their **structural sovereignty** within the local cluster. Use this mode to understand the internal structure of a single module.
+  </Card>
+  <Card title="Galaxy View (Global)" icon="globe">
+    Shows the active repository's files plus any external nodes from other repositories that have a direct link to or from a file in the active repo. Uses the **Gravity Well Algorithm** to avoid graph explosion. Use this mode to explore cross-repository connections.
+  </Card>
+</CardGroup>
+
+The selected scope is persisted in `localStorage` under the key `gitnotes_graph_scope` and restored on your next visit.
+
+## The Gravity Well Algorithm
+
+Galaxy mode does not render every file from every repository — that would produce an unreadable graph. Instead, it applies what the codebase calls the **Gravity Well Algorithm**:
+
+1. All files in the active repository are added to the render set unconditionally.
+2. For each file in the active repository, the algorithm walks its **outgoing** wikilinks and adds the target files (even if they live in another repository) to the render set.
+3. It also walks **incoming** links — any file in any other repository that links to an active-repo file is pulled in as well.
+4. Only edges between nodes that are both in the final render set are drawn.
+
+The result is a focused view: your active module rendered in full, with only the external nodes that have a direct relationship to it — no unrelated content from other repositories leaks in.
+
+## Node types
+
+<CardGroup cols={3}>
+  <Card title="Sovereign nodes (Hubs)" icon="crown">
+    A node is designated a Sovereign if it is `README.md` or if its **degree** (combined incoming + outgoing edge count within the visible graph) is **≥ 2**. Sovereigns have a 2px colored border, bold white text, and a subtle colored glow. They are the topical hubs of their cluster.
+  </Card>
+  <Card title="Subject nodes" icon="circle">
+    Nodes exclusively linked to one Sovereign. They inherit the Sovereign's color with a 1px border and slightly dimmed text.
+  </Card>
+  <Card title="Neutral / Bridge nodes" icon="arrows-left-right">
+    Nodes that connect multiple Sovereigns, or low-degree orphan nodes with no clear cluster affiliation. Rendered with a dashed grey border (`#52525B`) to avoid color pollution. In Galaxy mode, nodes from other repositories are labeled `[EXT]` in the legend and colored by their source repository.
+  </Card>
+</CardGroup>
+
+## Wikilink syntax recognized by the graph
+
+The graph parser scans every file's content for the pattern `[[...]]`. Both of the following forms are treated as equivalent:
+
+```markdown
+[[Meeting-Notes]]
+[[Meeting-Notes.md]]
+```
+
+The `.md` suffix is stripped when constructing node labels and looking up targets in the name-to-ID index.
+
+## Edge styles
+
+| Edge style | Meaning |
+|---|---|
+| **Solid line** | Bidirectional link — file A links to B and B links to A |
+| **Dashed line** | One-directional reference — only one side has a `[[wikilink]]` to the other |
+
+## Color coding
+
+**Sector (local) mode** — colors are assigned by sovereignty:
+
+- `README.md` always receives the first color from the `SOVEREIGN_PALETTES` array.
+- Remaining Sovereigns are assigned colors in descending degree order.
+- Subject and neutral nodes receive a neutral grey (`#52525B`).
+
+**Galaxy (global) mode** — colors are assigned per repository:
+
+Each repository is given a color from `SOVEREIGN_PALETTES` based on its index in the full repository list, regardless of node degree.
+
+The palette cycles through: orange, matrix green, electric blue, neon purple, cyber yellow, cyan, crimson red.
+
+## Orphan nodes
+
+Files that contain no wikilinks and are not referenced by any other file appear as isolated nodes positioned at the periphery of the layout. They have a neutral dashed border and no edges.
+
+## Interactive features
+
+- **Click a node** — navigates to that file's editor page.
+- **Drag nodes** — repositions nodes within the canvas (the layout is re-applied when the graph data changes, so manual positions are temporary).
+- **Connect nodes** — drag from one node's handle to another to add a `Related: [[TargetName]]` wikilink to the source file's content.
+- **Delete an edge** — click the delete button that appears on an edge to remove the corresponding wikilink from the source file. This uses a regex-based removal that handles list items, property lines, and standalone link lines.
+- **Zoom and pan** — standard React Flow controls; minimap in the bottom-right corner.
+- **Legend** — click the `?` button in the top-right toolbar to toggle the Visual Taxonomy legend overlay.
+
+<Note>
+  The Constellation View is not available on mobile. If you switch to graph mode on a mobile device, a fallback message is shown with a button to return to list view.
+</Note>

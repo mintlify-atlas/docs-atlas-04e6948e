@@ -1,80 +1,107 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Deploy and use GitNotes: a step-by-step quickstart"
+description: "Fork GitNotes, set up a free Supabase database, deploy to Vercel, and create your first note — the entire process takes under 10 minutes."
 ---
 
-## Get started in three steps
+GitNotes is a self-hosted personal knowledge base — you fork the repository, connect it to a free Supabase database and Vercel account, and your private instance is live. No servers to configure, no subscriptions. The entire process takes about 10 minutes.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+- A GitHub account (free)
+- A [Supabase](https://supabase.com) account (free tier is sufficient)
+- A [Vercel](https://vercel.com) account (free tier is sufficient)
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+## Deploy your instance
 
-### Step 2: Deploy your changes
+<Steps>
+  <Step title="Fork the repository">
+    Go to the [GitNotes repository on GitHub](https://github.com/uschan/GitNotes) and click **Fork**. This gives you your own copy to deploy and customize.
+  </Step>
+  <Step title="Create a Supabase project">
+    Log in to [supabase.com](https://supabase.com), click **New project**, and choose a name, region, and database password. Wait for the project to finish provisioning (about 1 minute).
+  </Step>
+  <Step title="Run the database schema">
+    In your Supabase project, go to **SQL Editor** in the left sidebar and paste the following schema, then click **Run**:
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```sql
+    -- Enable UUID extension
+    create extension if not exists "uuid-ossp";
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    -- Repositories Table
+    create table repositories (
+      id uuid default uuid_generate_v4() primary key,
+      owner_id text not null,
+      name text not null,
+      description text,
+      is_private boolean default true,
+      updated_at timestamp with time zone default timezone('utc'::text, now()),
+      stars int default 0,
+      language text default 'Markdown'
+    );
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    -- Files Table
+    create table files (
+      id uuid default uuid_generate_v4() primary key,
+      repo_id uuid references repositories(id) on delete cascade,
+      owner_id text not null,
+      name text not null,
+      content text,
+      language text default 'markdown',
+      size int default 0,
+      updated_at timestamp with time zone default timezone('utc'::text, now())
+    );
 
-### Step 3: Go live
+    -- Indexes
+    create index idx_owner_repos on repositories(owner_id);
+    create index idx_repo_files on files(repo_id);
+    ```
+  </Step>
+  <Step title="Copy your Supabase credentials">
+    Go to **Project Settings → API** in Supabase. Copy two values:
+    - **Project URL** → this is your `VITE_SUPABASE_URL`
+    - **anon public** key → this is your `VITE_SUPABASE_ANON_KEY`
+  </Step>
+  <Step title="Import to Vercel and deploy">
+    1. Log in to [vercel.com](https://vercel.com) and click **Add New Project**
+    2. Select **Import Git Repository** and choose your forked GitNotes repo
+    3. In the **Environment Variables** section, add:
+       - `VITE_SUPABASE_URL` — your Supabase Project URL
+       - `VITE_SUPABASE_ANON_KEY` — your Supabase anon public key
+    4. Click **Deploy** and wait for the build to finish
+  </Step>
+  <Step title="Generate your secret key">
+    Open your deployed GitNotes URL. On the landing screen, click **Initialize Identity**. A UUID secret key is generated — copy it and store it somewhere safe (a password manager is recommended).
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    <Warning>
+      Your secret key cannot be recovered if lost. All your data is permanently inaccessible without it. Back it up before proceeding.
+    </Warning>
 
-## Next steps
+    Click **I have saved my key, Enter** to access your knowledge base.
+  </Step>
+  <Step title="Create your first note">
+    1. Click **Initialize New Module** to create your first repository
+    2. Give it a name (e.g. `my-notes`) and an optional description
+    3. Inside the repository, type a filename in the terminal input (e.g. `README.md`) and press Enter
+    4. Click the file to open the editor and start writing
+  </Step>
+</Steps>
 
-Now that you have your docs running, explore these key features:
+## Local development
 
-<CardGroup cols={2}>
+To run GitNotes locally, clone your fork and install dependencies:
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+```bash
+npm install
+npm run dev
+```
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+Create a `.env` file in the project root with your Supabase credentials:
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+```bash .env
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key-here
+```
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  If you skip the `.env` file, GitNotes runs in **Demo Mode** using browser `localStorage`. Three sample repositories are preloaded so you can explore the interface immediately — no database required.
 </Note>

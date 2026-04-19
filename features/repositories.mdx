@@ -1,0 +1,122 @@
+---
+title: "Repositories and modules: organizing notes in GitNotes"
+description: "GitNotes organizes notes into repositories called modules. Learn how to create, edit, search, and delete modules and the files within them."
+---
+
+GitNotes stores all your notes in **repositories**, referred to throughout the UI as **modules**. Each module is an independent container for a collection of Markdown files that share a common topic or project. You navigate between modules from the Dashboard and drill into individual files from the module view.
+
+## The repository data model
+
+Every repository in GitNotes conforms to the following structure:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | string | Unique identifier |
+| `name` | string | Short slug-style module name (e.g. `nexus-prime`) |
+| `description` | string | One-line summary displayed on the Dashboard card |
+| `isPrivate` | boolean | Privacy flag — always `true` for user-created modules |
+| `updatedAt` | string | ISO timestamp of the last modification |
+| `files` | FileItem[] | Array of Markdown files contained in the module |
+| `stars` | number | Star count (metadata field, display only) |
+| `language` | string | Primary language badge displayed on the card (e.g. `Markdown`) |
+
+## Creating a repository
+
+<Steps>
+  <Step title="Open the create modal">
+    On the Dashboard, click **Initialize New Module** in the top-right header area.
+  </Step>
+  <Step title="Fill in the module details">
+    Two fields are presented:
+
+    - **Module Designation** — the name of your repository (required). Use a short, slug-style label like `project-alpha` or `weekly-notes`.
+    - **Mission Brief** — an optional one-sentence description that appears on the Dashboard card.
+  </Step>
+  <Step title="Execute">
+    Click the **Execute** button. The new module appears immediately in the Dashboard grid and is set to `isPrivate: true` by default.
+  </Step>
+</Steps>
+
+## Quick Capture
+
+Quick Capture is a fast-entry panel at the top of the Dashboard. It lets you jot down a note and save it to a module without opening the full editor.
+
+<Steps>
+  <Step title="Open Quick Capture">
+    Click the **INITIATE QUICK CAPTURE PROTOCOL** bar at the top of the Dashboard to expand the panel.
+  </Step>
+  <Step title="Write your note">
+    Type (or paste HTML — it will be auto-converted to Markdown) into the content area.
+  </Step>
+  <Step title="Set a filename and target module">
+    Optionally enter a filename. If left blank, a filename is auto-generated from the first 15 characters of your content and the current date.
+
+    Select a target module from the dropdown, or choose **[+ CREATE NEW MODULE]** to create one on the spot.
+  </Step>
+  <Step title="Save">
+    Click **Commit Data** to save the note. The file appears at the top of the target module's file list.
+  </Step>
+</Steps>
+
+<Tip>
+  Quick Capture also supports smart paste — pasting HTML from a web page automatically converts it to clean Markdown using the Turndown library. Images are stripped during conversion.
+</Tip>
+
+## Managing files within a module
+
+### Adding a file
+
+<Steps>
+  <Step title="Open the module">
+    From the Dashboard, click any repository card to open the module view.
+  </Step>
+  <Step title="Click Add File">
+    In the top-right toolbar, click **Add File**. A terminal-style input bar slides in below the header.
+  </Step>
+  <Step title="Enter the filename">
+    Type a filename (e.g. `meeting-notes`). If you omit the `.md` extension, it is appended automatically. Press **Execute** to confirm.
+  </Step>
+</Steps>
+
+### Renaming a file
+
+Open the file in the editor and click the filename in the toolbar header. An inline input appears. Edit the name and press **Enter** or click away to confirm.
+
+<Note>
+  Renaming triggers an automatic **backlink refactoring** pass. Every `[[wikilink]]` in the same repository that pointed to the old filename is updated to the new name. The status toast briefly shows `REFACTORING LINKS...` while this runs.
+</Note>
+
+### Deleting a file
+
+In the file editor, click the trash icon in the top-right toolbar. A confirmation modal appears before the file is permanently removed.
+
+## Deleting a repository
+
+From the module view, click **Delete** in the top-right toolbar. Confirm in the modal. Deletion is permanent and cascades to **all files** contained in the module.
+
+<Warning>
+  There is no undo for repository deletion. All files inside the module are permanently erased.
+</Warning>
+
+## Repository privacy
+
+Every module created by a user is marked `isPrivate: true` at creation time. There is no toggle to change this after creation; the field is a data model attribute used by the backend.
+
+## The Dashboard grid
+
+Each repository appears as a card in the grid. The card displays:
+
+- **Module name** — large headline, links to the module view
+- **Description** — truncated to two lines
+- **ID prefix** — the first 8 characters of the internal ID, shown in the top-left corner of the card
+- **Last updated date** — bottom-left, formatted as a locale date string
+- **File count badge** — bottom-right, shows the number of files with a file icon
+- **Language badge** — bottom-right, shows the `language` field in uppercase (e.g. `MARKDOWN`)
+
+Cards are arranged in a responsive grid: one column on mobile, two on tablet, three on desktop.
+
+## The `contribution-art` hidden module
+
+<Tip>
+  A repository named `contribution-art` is automatically created the first time you use Pixel Art mode on the contribution heatmap. It stores the dummy file entries that paint pixels onto the activity graph. It appears in the Dashboard grid like any other module and can be deleted if you want to clear your pixel art history.
+</Tip>

@@ -1,0 +1,77 @@
+---
+title: "GitNotes PostgreSQL schema: tables, columns, and indexes"
+description: "The full Supabase PostgreSQL schema for GitNotes, including the repositories and files tables, foreign key constraints, and recommended indexes."
+---
+
+GitNotes uses two PostgreSQL tables hosted on Supabase: `repositories` and `files`. Every row in both tables carries an `owner_id` column that stores the user's secret key, which acts as the sole access-control boundary. All queries in `dataService.ts` filter by this column, so each user sees only their own data without requiring row-level security policies in the database.
+
+## Full schema
+
+Copy the following SQL into the Supabase **SQL Editor** to initialize a fresh database.
+
+```sql
+-- Enable UUID extension
+create extension if not exists "uuid-ossp";
+
+-- Repositories Table
+create table repositories (
+  id uuid default uuid_generate_v4() primary key,
+  owner_id text not null,
+  name text not null,
+  description text,
+  is_private boolean default true,
+  updated_at timestamp with time zone default timezone('utc'::text, now()),
+  stars int default 0,
+  language text default 'Markdown'
+);
+
+-- Files Table
+create table files (
+  id uuid default uuid_generate_v4() primary key,
+  repo_id uuid references repositories(id) on delete cascade,
+  owner_id text not null,
+  name text not null,
+  content text,
+  language text default 'markdown',
+  size int default 0,
+  updated_at timestamp with time zone default timezone('utc'::text, now())
+);
+
+-- Indexes
+create index idx_owner_repos on repositories(owner_id);
+create index idx_repo_files on files(repo_id);
+```
+
+## `repositories` columns
+
+| Column | Type | Description |
+|---|---|---|
+| `id` | uuid | Primary key, auto-generated via `uuid_generate_v4()`. |
+| `owner_id` | text | The user's secret key — used to scope all queries to a single owner. |
+| `name` | text | Module/repository name. |
+| `description` | text | Optional description shown on the Dashboard card. |
+| `is_private` | boolean | Defaults to `true`. |
+| `updated_at` | timestamptz | Last modification time, set to UTC now on insert and updated on any file change. |
+| `stars` | int | Defaults to `0`. |
+| `language` | text | Primary language label. Defaults to `'Markdown'`. |
+
+## `files` columns
+
+| Column | Type | Description |
+|---|---|---|
+| `id` | uuid | Primary key, auto-generated via `uuid_generate_v4()`. |
+| `repo_id` | uuid | Foreign key to `repositories(id)`. Deleting a repository cascades to all its files. |
+| `owner_id` | text | The user's secret key — duplicated here so file queries can be scoped without a join. |
+| `name` | text | Filename including extension (e.g. `README.md`). |
+| `content` | text | Full Markdown content of the file. |
+| `language` | text | Defaults to `'markdown'`. |
+| `size` | int | Byte size of `content`, computed as `new Blob([content]).size` in the application before insert. Defaults to `0`. |
+| `updated_at` | timestamptz | Last modification time. |
+
+## Data isolation
+
+Every read and write operation in `dataService.ts` includes a `.eq('owner_id', secretKey)` filter. This means two users with different secret keys never see each other's data, even though they share the same database tables. No PostgreSQL row-level security (RLS) policies are required for this model to work correctly, though RLS can be added as an additional defense-in-depth measure.
+
+## Cascade delete behavior
+
+The `repo_id` foreign key on the `files` table is defined with `ON DELETE CASCADE`. Deleting a row from `repositories` automatically deletes every `files` row whose `repo_id` matches, with no additional application-level logic required.

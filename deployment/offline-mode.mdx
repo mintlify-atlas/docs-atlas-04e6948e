@@ -1,0 +1,90 @@
+---
+title: "How offline and Demo Mode work in GitNotes"
+description: "GitNotes works entirely offline using browser localStorage as a fallback when Supabase is not configured or unreachable. Your notes persist between sessions."
+---
+
+GitNotes is designed to be useful even without a backend. When Supabase credentials are not configured — or when you want to try the app before committing to a deployment — it automatically switches to Demo Mode, storing all data locally in your browser. Every feature works in both modes; the only difference is where data lives.
+
+## Two operating modes
+
+**Cloud Mode** is active when both `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set to valid values. In this mode, all data is stored in your Supabase PostgreSQL database, tagged with your secret key as the `owner_id`. Your notes are accessible from any device or browser where you enter the same secret key.
+
+**Demo Mode** (also called Offline Mode) is active when the environment variables are missing, empty, or contain placeholder values. In this mode, all data is stored in browser localStorage under the key `gitnotes_offline_v2`. No network requests are made to any external service.
+
+## How the fallback works
+
+At startup, GitNotes evaluates `isSupabaseConfigured` from `lib/supabase.ts`:
+
+```typescript
+export const isSupabaseConfigured = !!(
+  supabaseUrl &&
+  supabaseAnonKey &&
+  !supabaseUrl.includes('your-project-id') &&
+  !supabaseUrl.includes('your_supabase_project_url')
+);
+```
+
+When this returns `false`, every call to `api.*` in `services/dataService.ts` is routed to the `localProvider` implementation instead of the Supabase client:
+
+```typescript
+export const api = {
+  getRepos: async (secretKey: string): Promise<Repository[]> => {
+    const client = getAuthenticatedClient(secretKey);
+    if (!client) return localProvider.getRepos(); // falls back here
+    // ...Supabase path
+  },
+  // same pattern for all other operations
+};
+```
+
+## What localProvider covers
+
+The `localProvider` in `dataService.ts` implements full feature parity with the cloud provider. All CRUD operations are available:
+
+| Operation | Method |
+|-----------|--------|
+| List repositories | `getRepos` |
+| Create repository | `createRepo` |
+| Update repository name/description | `updateRepo` |
+| Delete repository | `deleteRepo` |
+| Create a file | `addFile` |
+| Rename a file | `renameFile` |
+| Update file content | `updateFile` |
+| Delete a file | `deleteFile` |
+
+All operations read from and write to `localStorage.getItem('gitnotes_offline_v2')`, which stores the full repository and file tree as a JSON string.
+
+## Initial demo data
+
+The first time GitNotes runs in Demo Mode with no saved data in localStorage, it pre-loads `INITIAL_REPOS` from `constants.ts` — three sample repositories you can explore immediately:
+
+- **`nexus-prime`** — A complex knowledge graph with multiple interconnected clusters (Project Mars, AI Research) and cross-references, ideal for exploring the Neural Constellation Engine.
+- **`black-ops-log`** — A simple linear chain of three files that loop back on each other, useful for testing graph navigation.
+- **`library-interlink-test`** — A single file demonstrating cross-repository references.
+
+These repos are loaded once and then saved to localStorage. Any edits you make to them persist across browser sessions.
+
+## Data persistence and limitations
+
+localStorage persists across browser sessions in the same browser profile, so your notes survive page refreshes and browser restarts. However, Demo Mode has important limitations compared to Cloud Mode:
+
+- **No cross-device sync.** Data stored in Chrome on your laptop is not accessible in Safari on your phone.
+- **No cross-browser sync.** Data in one browser profile is not visible in another, even on the same machine.
+- **Vulnerable to storage clearing.** Clearing browser data, using private/incognito mode, or uninstalling the browser will delete your notes permanently.
+- **No backup mechanism.** There is no export or backup feature for localStorage data.
+
+<Warning>
+  Do not rely on Demo Mode for notes you care about long-term. Set up Supabase cloud sync to ensure your data is durable and accessible across devices.
+</Warning>
+
+## The Demo Mode badge
+
+When offline mode is active, a yellow **Demo Mode** badge appears in the footer of the login screen (rendered by `AccessGate.tsx`). This badge is a persistent reminder that data is not being synced to the cloud.
+
+## Migrating from Demo Mode to cloud
+
+There is no automatic migration path. If you accumulate notes in Demo Mode and later set up Supabase, you will need to manually recreate your repositories and files in the cloud-synced instance. Plan to set up Supabase before creating notes you intend to keep.
+
+<Tip>
+  If you want to preserve your Demo Mode notes, keep the browser tab open while you complete the [Supabase setup](/deployment/supabase-setup) and [Vercel deployment](/deployment/vercel-setup). Once your cloud instance is live, you can copy content from one browser window to the other.
+</Tip>

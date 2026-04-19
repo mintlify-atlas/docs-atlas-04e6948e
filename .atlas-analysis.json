@@ -1,0 +1,92 @@
+{
+  "projectType": "saas",
+  "projectName": "GitNotes",
+  "projectDescription": "A privacy-first, serverless personal knowledge base with a GitHub-inspired interface, anonymous key authentication, Markdown editing, knowledge graph visualization, and Supabase cloud sync.",
+  "theme": "aspen",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "authentication"]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/repositories",
+              "features/markdown-editor",
+              "features/knowledge-graph",
+              "features/contribution-heatmap",
+              "features/global-search"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "deployment/supabase-setup",
+              "deployment/vercel-setup",
+              "deployment/environment-variables",
+              "deployment/offline-mode"
+            ]
+          },
+          {
+            "group": "Customization",
+            "pages": [
+              "customization/themes",
+              "customization/keyboard-shortcuts"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Technical Reference",
+            "pages": [
+              "reference/data-model",
+              "reference/configuration",
+              "reference/database-schema"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Anonymous key-based authentication with no email or password required",
+    "Markdown editor with write, split-view, and preview modes",
+    "Neural Constellation Engine: Sector (local) and Galaxy (cross-repo) knowledge graph views",
+    "[[wikilink]] backlinks with automatic link refactoring on file rename",
+    "Contribution heatmap with Pixel Art drawing mode (CHINA, INVADER, HEART, 404 patterns)",
+    "Supabase cloud sync with automatic localStorage offline fallback",
+    "Global full-text search via Cmd+K",
+    "Smart HTML-to-Markdown paste conversion via Turndown",
+    "Multi-theme UI: Zenith Orange, Matrix Green, and Holo Blue modes",
+    "Zero-cost deployment on Vercel + Supabase free tier"
+  ],
+  "publicApiSurface": [
+    "api.getRepos(secretKey: string): Promise<Repository[]>",
+    "api.createRepo(secretKey, name, description, isPrivate): Promise<Repository | null>",
+    "api.updateRepo(secretKey, repoId, name, description): Promise<void>",
+    "api.deleteRepo(secretKey, repoId): Promise<void>",
+    "api.addFile(secretKey, repoId, name, content, customDate?): Promise<FileItem | null>",
+    "api.renameFile(secretKey, repoId, fileId, newName): Promise<void>",
+    "api.updateFile(secretKey, fileId, content): Promise<void>",
+    "api.deleteFile(secretKey, fileId): Promise<void>",
+    "buildGraphData(repos, activeRepoId, scope, onDisconnectNodes?): GraphData",
+    "getAuthenticatedClient(secretKey: string): SupabaseClient | null",
+    "isSupabaseConfigured: boolean",
+    "Repository { id, name, description, isPrivate, updatedAt, files, stars, language }",
+    "FileItem { id, name, content, updatedAt, language, size }",
+    "ViewMode: 'read' | 'edit'",
+    "Theme: 'orange' | 'green' | 'blue'",
+    "VITE_SUPABASE_URL (env variable)",
+    "VITE_SUPABASE_ANON_KEY (env variable)"
+  ]
+}

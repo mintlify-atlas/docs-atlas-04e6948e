@@ -1,0 +1,108 @@
+---
+title: "Markdown editor with backlinks and smart paste"
+description: "GitNotes includes a full Markdown editor with write, split-view, and preview modes, automatic backlink tracking, table of contents, and HTML-to-Markdown paste."
+---
+
+The GitNotes file editor is a focused Markdown environment designed for distraction-free writing. It opens whenever you click a file name in a module view. The editor combines a plain-text writing surface with a rendered preview, automatic link tracking, and a table of contents — all without leaving the page.
+
+## View modes
+
+The editor supports three display modes, toggled from the button group in the top-right toolbar:
+
+<CardGroup cols={3}>
+  <Card title="Write" icon="pencil">
+    Full-screen raw Markdown textarea with line numbers on the left. This is the primary composition surface. The editor toolbar is only visible in this mode.
+  </Card>
+  <Card title="Split" icon="layout-panel-left">
+    The screen is divided 50/50 between the write pane (left) and the rendered preview (right). Useful for checking formatting while you type.
+  </Card>
+  <Card title="Render" icon="file-text">
+    Full-screen rendered preview of the Markdown with the table of contents panel visible on the right. The editor toolbar is hidden. This is the default mode when a file is first opened.
+  </Card>
+</CardGroup>
+
+## Writing with wikilinks
+
+You can create links between notes using the `[[wikilink]]` syntax.
+
+```markdown
+See [[Meeting-Notes]] for the full transcript.
+See [[archive/old-plan.md]] for historical context.
+```
+
+Type `[[` anywhere in the write pane and a **link selector modal** opens. The modal lists all files across all your repositories. Start typing to filter by name, then press **Enter** or click a result to insert the link at the cursor position.
+
+In render mode, wikilinks are displayed as clickable text that navigates directly to the target file.
+
+<Note>
+  Both `[[filename]]` and `[[filename.md]]` are valid and resolve to the same file. The `.md` extension is stripped from the display label automatically.
+</Note>
+
+## Backlinks panel
+
+Below the rendered content in the preview and split views, a **Linked Mentions** section appears when other files link to the current file.
+
+Each backlink card shows:
+- The **filename** of the linking file
+- The **repository name** it belongs to
+- A short **context snippet** from the line containing the link
+
+Clicking a backlink card navigates to that file's editor.
+
+## Table of contents
+
+In **Render** mode, a **Document Outline** panel appears on the right side of the screen (visible at `xl` breakpoint and wider). It is built automatically from the H1, H2, and H3 headings in your document.
+
+Clicking a heading in the outline smoothly scrolls the preview to that section. The outline is hidden when in Write or Split mode, and does not appear if the document contains no headings.
+
+## Smart paste
+
+When you paste content copied from a web page or rich-text source, GitNotes detects the HTML on the clipboard and automatically converts it to clean Markdown using the [Turndown](https://github.com/mixmark-io/turndown) library with the GitHub Flavored Markdown plugin.
+
+The conversion applies the following rules:
+
+- Headings → ATX-style `#` headings
+- Code blocks → fenced ` ``` ` blocks
+- Bullet lists → `-` markers
+- Horizontal rules → `***`
+- Images and `<picture>` elements are **removed** (text-only output)
+- Excess whitespace is collapsed to a maximum of one blank line between paragraphs
+
+A toast notification briefly appears confirming the result:
+
+| Outcome | Toast message |
+|---|---|
+| Successful conversion | `SMART PASTE: CLEANED` |
+| Conversion error, plain text used | `PASTE FALLBACK: PLAIN TEXT` |
+
+<Tip>
+  Smart paste works in both the main file editor and the Quick Capture panel on the Dashboard.
+</Tip>
+
+## Editor toolbar
+
+The formatting toolbar is visible in **Write** and **Split** modes. It provides one-click insertion of common Markdown formatting around the current cursor selection:
+
+- Bold, italic, inline code
+- Block quote, code block
+- Ordered and unordered lists
+- Horizontal rule
+- Wikilink (`[[...]]`) via the link selector modal
+
+## Saving
+
+Changes are tracked in local component state. The toolbar shows an `UNSAVED` badge when your edits differ from the last saved version. Click the **Save** button to persist changes to the database via `api.updateFile`. The Save button is disabled when there are no unsaved changes.
+
+<Warning>
+  Closing or navigating away from a file with unsaved changes will discard those changes. There is no auto-save.
+</Warning>
+
+## Renaming a file
+
+Click the filename in the editor header to enter rename mode. An inline input replaces the label. Edit the name and press **Enter** or click elsewhere to confirm.
+
+Renaming automatically refactors all `[[wikilinks]]` pointing to the old filename within the same repository. A `REFACTORING LINKS...` toast confirms the operation.
+
+## Deleting a file
+
+Click the trash icon in the top-right toolbar. Confirm in the modal to permanently delete the file and navigate back to the module view.

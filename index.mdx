@@ -1,97 +1,70 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "GitNotes: Privacy-first serverless knowledge base"
+description: "GitNotes is a personal knowledge base with anonymous auth, Markdown editing, knowledge graphs, and Supabase cloud sync. No servers to maintain."
 ---
 
-## Setting up
+GitNotes is a serverless, privacy-first personal knowledge base that runs entirely in your browser. It pairs a GitHub-inspired repository structure with a dark industrial "Zenith" UI, giving you full ownership of your notes — no email, no passwords, no vendor lock-in.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Deploy your own private GitNotes instance in under 10 minutes using Vercel and Supabase — both free.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Authentication" icon="key" href="/authentication">
+    Learn how GitNotes uses cryptographic secret keys for anonymous, zero-knowledge identity.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Markdown Editor" icon="pen-to-square" href="/features/markdown-editor">
+    Explore the full-featured editor with split-view, backlinks, smart paste, and wikilink support.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Knowledge Graph" icon="diagram-project" href="/features/knowledge-graph">
+    Visualize your notes as a force-directed graph with Sector and Galaxy views.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What makes GitNotes different
 
-Everything you need to create world-class documentation.
+GitNotes is built on the JAMstack — no VPS, no Docker containers, and zero maintenance. Every note is stored in Supabase PostgreSQL under your secret key, and the app falls back to browser `localStorage` when offline.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={3}>
+  <Card title="Anonymous identity" icon="user-secret" href="/authentication">
+    Log in with a UUID secret key. No email. No password. No recovery — you own the key entirely.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Knowledge graph" icon="circle-nodes" href="/features/knowledge-graph">
+    The Neural Constellation Engine builds a live force-directed graph of your `[[wikilinks]]`.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Pixel Art mode" icon="paintbrush" href="/features/contribution-heatmap">
+    Draw patterns like INVADER or HEART directly onto your contribution heatmap.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Zero-cost deploy" icon="cloud" href="/deployment/vercel-setup">
+    Run on Vercel + Supabase free tiers. $0/month for personal use.
   </Card>
-</Columns>
+  <Card title="Offline fallback" icon="wifi-slash" href="/deployment/offline-mode">
+    All data persists in localStorage when Supabase is unreachable.
+  </Card>
+  <Card title="Multi-theme UI" icon="palette" href="/customization/themes">
+    Switch between Zenith Orange, Matrix Green, and Holo Blue color modes.
+  </Card>
+</CardGroup>
 
-## Need inspiration?
+## Get started in 3 steps
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Set up Supabase">
+    Create a free Supabase project and run the GitNotes SQL schema to initialize your database. Takes about 3 minutes.
+
+    [Supabase setup guide →](/deployment/supabase-setup)
+  </Step>
+  <Step title="Deploy to Vercel">
+    Fork the repository, import it into Vercel, and add your two environment variables (`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`). One-click deploy.
+
+    [Vercel deployment guide →](/deployment/vercel-setup)
+  </Step>
+  <Step title="Generate your secret key">
+    On first load, click **Initialize Identity** to generate a UUID secret key. Save it somewhere safe — it cannot be recovered if lost.
+
+    [Authentication guide →](/authentication)
+  </Step>
+</Steps>
+
+<Note>
+  GitNotes also works without Supabase. Without environment variables configured, it runs in **Demo Mode** using browser localStorage — no backend required.
+</Note>

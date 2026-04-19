@@ -1,0 +1,104 @@
+---
+title: "How GitNotes authenticates you with UUID secret keys"
+description: "GitNotes uses UUID secret keys for anonymous, zero-knowledge identity. No email or password required — your key is the sole credential."
+---
+
+GitNotes replaces the traditional username-and-password model with a single cryptographic secret key. There are no accounts to create, no emails to verify, and no passwords to reset. You generate a key once, store it yourself, and present it each time you open the app. The key is the identity — whoever holds it controls the data.
+
+## How it works
+
+When you click **Initialize Identity**, GitNotes calls the `uuidv4()` function from the [`uuid`](https://www.npmjs.com/package/uuid) package to generate a version-4 UUID — a 128-bit random identifier formatted as `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`.
+
+That key is stored in your browser under the `localStorage` key `gitnotes_secret_key` and is used in two ways:
+
+- **As `owner_id` in the database** — every repository and file you create is inserted with `owner_id: secretKey`, so your data is scoped entirely to your key.
+- **As the `x-gitnotes-key` HTTP header** — every request to Supabase is made via a custom client that injects this header. The application uses it to confirm the key is present; all data isolation is enforced by filtering every query with `.eq('owner_id', secretKey)`.
+
+No server ever stores or validates your key against a user table. Supabase sees it as a custom header; the actual access control is performed by the `owner_id` column filter on every read and write operation.
+
+## Generating a new key (first-time setup)
+
+<Steps>
+  <Step title="Open GitNotes">
+    Navigate to your GitNotes URL. If no key is stored in your browser, the access screen appears automatically.
+  </Step>
+  <Step title="Click Initialize Identity">
+    Click the **Initialize Identity** button. GitNotes generates a UUID v4 key and displays it on screen.
+  </Step>
+  <Step title="Copy your key">
+    Click the **Copy Key** button to copy the key to your clipboard. The button confirms success with a brief "Copied to Clipboard" indicator.
+  </Step>
+  <Step title="Store it securely">
+    Paste your key into a password manager, encrypted note, or other secure location before continuing. A password manager (such as 1Password, Bitwarden, or similar) is the recommended approach.
+  </Step>
+  <Step title="Enter the app">
+    Click **I have saved my key, Enter**. GitNotes saves the key to `localStorage` and loads your dashboard.
+  </Step>
+</Steps>
+
+<Warning>
+  Lost keys cannot be recovered. GitNotes stores no backup of your key on any server. If you lose it, every repository and note tied to that key becomes permanently inaccessible. Back up your key immediately after generating it.
+</Warning>
+
+## Returning users: entering an existing key
+
+If you are accessing GitNotes on a new device, or your browser's `localStorage` was cleared, your key will not be present and the access screen will appear.
+
+1. Click **Access System** on the landing screen.
+2. Paste your key into the **Secret Key** field.
+3. Click **Decrypt & Enter**.
+
+GitNotes saves the key to `localStorage` and loads your data from Supabase.
+
+## Auto-login
+
+When GitNotes loads, `AccessGate` checks `localStorage` for an existing key before rendering the access screen:
+
+```typescript
+useEffect(() => {
+  const stored = localStorage.getItem('gitnotes_secret_key');
+  if (stored) {
+    onUnlock(stored);
+  }
+}, [onUnlock]);
+```
+
+If a key is found, the app skips the access screen entirely and loads your dashboard directly. This means you only need to enter your key once per browser. Clearing browser data or opening GitNotes in a private/incognito window will require you to re-enter it.
+
+To log out and remove the key from the browser, use the logout action in the app header. This calls `localStorage.removeItem('gitnotes_secret_key')` and returns you to the access screen.
+
+## Security considerations
+
+- **Keys cannot be recovered.** There is no "Forgot my key" flow. The key is a shared secret between you and the database — GitNotes has no copy of it.
+- **Your key is your `owner_id`.** In the database, `owner_id` is set to your raw key string. Every query filters by this value, so data from one key is never mixed with another.
+- **The key travels as a custom header.** `lib/supabase.ts` creates an authenticated Supabase client that injects `'x-gitnotes-key': secretKey` into every request. All data isolation is enforced at the query level via `.eq('owner_id', secretKey)` — there are no database-level RLS policies required by the default schema.
+- **Never share your key.** Anyone who has your key has full read and write access to all your notes. Treat it like a master password.
+- **Rotate if compromised.** GitNotes has no built-in key rotation. If you believe your key was exposed, create a new key (Initialize Identity) and manually migrate your notes, or accept that the old data remains under the old key.
+
+<Tip>
+  Store your key in a password manager that syncs across your devices (such as Bitwarden, 1Password, or your browser's built-in manager). This gives you access from any device without the risk of losing the key.
+</Tip>
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="What happens if I lose my key?">
+    All data stored under that key in Supabase becomes permanently inaccessible. There is no admin recovery path. This is intentional — it is part of the zero-knowledge design. Back up your key before using GitNotes in earnest.
+  </Accordion>
+  <Accordion title="Can I use the same key on multiple devices?">
+    Yes. Enter the same key on each device via the **Access System** flow. All devices with the key will see the same data because they all query Supabase with the same `owner_id`.
+  </Accordion>
+  <Accordion title="Can I have multiple identities?">
+    Yes. Each key is a completely independent identity with its own set of repositories and files. Open GitNotes in a different browser profile, generate a new key, and you have a separate knowledge base.
+  </Accordion>
+  <Accordion title="Is my key sent to any third-party service?">
+    Your key is sent to Supabase as the `x-gitnotes-key` HTTP header on each database request. It is not sent anywhere else. Supabase receives it only to enforce RLS policies; it is not stored as a user credential in Supabase Auth.
+  </Accordion>
+  <Accordion title="Does GitNotes work without Supabase?">
+    Yes. When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are not set, GitNotes enters Demo Mode and stores all data in browser `localStorage`. Your secret key still works as a local identifier, but data will not sync across devices or persist beyond the browser.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  In Demo Mode (no Supabase configured), the access screen still displays and the key is stored in `localStorage`, but all data reads and writes go to `localStorage` instead of the database. The full app experience — editor, knowledge graph, heatmap — works without any backend.
+</Note>

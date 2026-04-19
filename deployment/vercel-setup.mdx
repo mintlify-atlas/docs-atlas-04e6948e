@@ -1,0 +1,75 @@
+---
+title: "Deploy your GitNotes instance to Vercel"
+description: "Fork GitNotes, connect it to Vercel, and add your Supabase credentials as environment variables to deploy your private knowledge base in minutes."
+---
+
+Vercel is the fastest way to get your own GitNotes instance live on the internet. Because GitNotes is a pure frontend app built with Vite, there is no server to maintain — Vercel serves the static build from its edge network globally. The entire stack runs at zero cost using Vercel's free hobby tier and Supabase's free tier.
+
+## Prerequisites
+
+- A GitHub account
+- A fork of the GitNotes repository on your GitHub account
+- Your `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the [Supabase setup guide](/deployment/supabase-setup)
+
+## Steps
+
+<Steps>
+  <Step title="Fork the GitNotes repository">
+    On GitHub, navigate to the GitNotes repository and click **Fork**. This creates your own copy of the repo under your account, which Vercel will build and deploy.
+  </Step>
+
+  <Step title="Log in to Vercel">
+    Go to [vercel.com](https://vercel.com) and sign in with your GitHub account.
+  </Step>
+
+  <Step title="Import your forked repository">
+    From the Vercel dashboard, click **Add New Project**, then **Import Git Repository**. Select your forked GitNotes repo from the list.
+  </Step>
+
+  <Step title="Configure the project">
+    Vercel will auto-detect the Vite framework. No build configuration changes are needed — the default build command is `npm run build` (which runs `vite build`) and the output directory is `dist`.
+  </Step>
+
+  <Step title="Add environment variables">
+    Before deploying, scroll down to the **Environment Variables** section and add the following two variables:
+
+    | Name | Value |
+    |------|-------|
+    | `VITE_SUPABASE_URL` | Your Supabase project URL |
+    | `VITE_SUPABASE_ANON_KEY` | Your Supabase anon public key |
+
+    <Warning>
+      Vite environment variables are embedded at build time, not at runtime. If you add or change these values after deploying, you must trigger a new deployment for the changes to take effect.
+    </Warning>
+  </Step>
+
+  <Step title="Deploy">
+    Click **Deploy**. Vercel will install dependencies, run `vite build`, and publish the output. This typically takes under two minutes.
+  </Step>
+
+  <Step title="Visit your deployment">
+    Once the build completes, Vercel shows a deployment URL (for example, `gitnotes-abc123.vercel.app`). Open it in your browser, then generate your secret key on the login screen to start using your private knowledge base.
+  </Step>
+</Steps>
+
+## Custom domain
+
+You can attach your own domain in the Vercel project settings under **Domains**. Add the domain, update your DNS records as instructed, and Vercel will provision a TLS certificate automatically.
+
+## Automatic re-deployments
+
+Every push to the `main` branch of your forked repository triggers an automatic re-deployment on Vercel. This means you can customize the codebase and deploy updates by simply pushing commits.
+
+## Alternative: Netlify
+
+If you prefer Netlify, the process is identical:
+
+1. Log in to [netlify.com](https://netlify.com) and click **Add new site > Import an existing project**.
+2. Connect your GitHub account and select your forked repo.
+3. Set the build command to `npm run build` and the publish directory to `dist`.
+4. Add the same two environment variables (`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`).
+5. Click **Deploy site**.
+
+<Tip>
+  Both Vercel and Netlify offer generous free tiers with no credit card required for personal projects.
+</Tip>

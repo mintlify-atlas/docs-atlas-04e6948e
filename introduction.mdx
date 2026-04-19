@@ -1,0 +1,62 @@
+---
+title: "GitNotes: your privacy-first serverless knowledge base"
+description: "GitNotes is a serverless, browser-based knowledge base with anonymous authentication, Markdown editing, knowledge graphs, and free cloud sync via Supabase."
+---
+
+GitNotes puts your personal knowledge base entirely under your control. Instead of trusting a SaaS platform with your notes, you deploy your own private instance in minutes — for free — using Vercel and Supabase. Every note is keyed to a secret UUID that only you hold; no account, no email, and no password ever enters the picture.
+
+## Key capabilities
+
+<CardGroup cols={2}>
+  <Card title="Anonymous authentication" icon="user-secret" href="/authentication">
+    Log in with a cryptographically generated UUID secret key. No email, no password, no recovery codes — if you hold the key, you own the data.
+  </Card>
+  <Card title="Markdown editor" icon="pen-to-square" href="/features/markdown-editor">
+    Write in raw Markdown, split-pane, or pure preview mode. Type `[[` to link other notes with wikilinks; paste web content and it auto-converts to clean Markdown.
+  </Card>
+  <Card title="Knowledge graph" icon="diagram-project" href="/features/knowledge-graph">
+    The Neural Constellation Engine renders your `[[wikilinks]]` as an interactive force-directed graph. Sector View shows a single module; Galaxy View pulls in cross-repository connections without the "graph explosion" problem.
+  </Card>
+  <Card title="Contribution heatmap" icon="chart-simple" href="/features/contribution-heatmap">
+    A GitHub-style thermal heatmap visualizes your writing frequency over the past year. Pixel Art Mode lets you draw custom patterns directly onto your timeline.
+  </Card>
+  <Card title="Global search" icon="magnifying-glass" href="/features/global-search">
+    Press `Cmd+K` (or `Ctrl+K`) at any time to open a full-text search across all repositories and notes.
+  </Card>
+  <Card title="Zero-cost hosting" icon="cloud" href="/deployment/vercel-setup">
+    Both Vercel and Supabase offer generous free tiers. A personal GitNotes instance costs $0/month and requires no VPS, no Docker containers, and no ongoing maintenance.
+  </Card>
+</CardGroup>
+
+## Architecture overview
+
+GitNotes is a **JAMstack** application: a static React front-end served by Vercel's edge network, backed by a Supabase PostgreSQL database for cloud persistence.
+
+There is no custom backend to maintain. Vercel handles global CDN distribution and deploys automatically on every push to your forked repository. Supabase provides the database; data isolation is enforced at the application level — every query filters rows by `owner_id`, which is set to your secret key, so no two users can ever read each other's data.
+
+When the environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are not configured — for example, during local development or a quick demo — GitNotes falls back to **browser `localStorage`** automatically. Your data stays in the browser, and the app remains fully functional. No code changes are required to switch between modes; the `isSupabaseConfigured` flag in `lib/supabase.ts` handles the decision at runtime.
+
+<Note>
+  GitNotes never stores your secret key on any server. The key exists only in your browser's `localStorage` and travels to Supabase as a custom HTTP header — it is never part of a login flow or session token.
+</Note>
+
+<Tip>
+  You can switch between the Zenith Orange, Matrix Green, and Holo Blue themes at any time using the theme switcher in the app footer. Your preference is saved to `localStorage` and persists across sessions.
+</Tip>
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Deploy your own GitNotes instance in under 10 minutes with Vercel and Supabase.
+  </Card>
+  <Card title="Authentication" icon="key" href="/authentication">
+    Understand how secret-key identity works and how to keep your key safe.
+  </Card>
+  <Card title="Repositories" icon="folder-open" href="/features/repositories">
+    Organize your notes into repositories (modules) and manage them from the dashboard.
+  </Card>
+  <Card title="Supabase setup" icon="database" href="/deployment/supabase-setup">
+    Run the SQL schema, configure Row-Level Security, and connect GitNotes to your database.
+  </Card>
+</CardGroup>

@@ -1,0 +1,33 @@
+---
+title: "UI themes: Zenith Orange, Matrix Green, Holo Blue"
+description: "GitNotes includes three color themes switchable from the footer. Your preference is saved automatically to localStorage across sessions."
+---
+
+GitNotes ships with three accent color themes that change the highlight color throughout the interface. The base dark background (#030303 Void Black) stays constant — only the accent color changes. Your preference persists automatically in `localStorage` under the key `gitnotes_theme`.
+
+## Available themes
+
+| Theme name | Value | Accent color | Style |
+|---|---|---|---|
+| Zenith Orange | `orange` | `#FF4D00` | Default — industrial sci-fi |
+| Matrix Green | `green` | `#00FF94` | Terminal / hacker |
+| Holo Blue | `blue` | `#38BDF8` | Holographic |
+
+## Switching themes
+
+The theme switcher is in the footer on every page. Three colored dots represent the three themes — click any dot to apply it immediately.
+
+The selected theme is stored in `localStorage` as `gitnotes_theme` and applied via a `data-theme` attribute on `document.documentElement`. It is restored automatically on next load.
+
+## Base design system
+
+All themes share the same core palette:
+
+- **Background**: `#030303` (Void Black)
+- **Surface**: `#0F0F11` (Zinc Surface)  
+- **UI font**: Inter
+- **Code/mono font**: JetBrains Mono
+
+<Tip>
+  The aesthetic philosophy behind GitNotes: "Tools should look like they belong in the cockpit of a spacecraft."
+</Tip>

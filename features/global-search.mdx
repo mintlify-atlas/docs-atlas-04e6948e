@@ -1,0 +1,66 @@
+---
+title: "Search all your notes instantly with GitNotes Cmd+K"
+description: "GitNotes includes a Cmd+K global search that searches across all repository names, file names, and note content simultaneously in real time."
+---
+
+Global search lets you find any note, file, or repository in your knowledge base without knowing which module it lives in. It searches repository names, file names, and the full text content of every file — simultaneously, in real time, as you type.
+
+## Opening search
+
+<CardGroup cols={2}>
+  <Card title="Keyboard shortcut" icon="keyboard">
+    Press **Cmd+K** on macOS or **Ctrl+K** on Windows and Linux from any page to open the search overlay.
+  </Card>
+  <Card title="Footer button" icon="mouse-pointer">
+    Click the **CMD+K** button in the application footer to open search with the mouse.
+  </Card>
+</CardGroup>
+
+Press **Escape** or click outside the search overlay to close it without navigating.
+
+## What gets searched
+
+A single query is matched against three fields for every item in your knowledge base:
+
+| Match type | What is checked | Badge shown |
+|---|---|---|
+| Repository title | The repository `name` field | *(none — repository icon shown)* |
+| File title | The `name` field of each `FileItem` | *(none — file icon shown)* |
+| File content | The full `content` field of each `FileItem` | `CONTENT` badge |
+
+File name matches take priority — a file is only checked for content if its name does not match. Up to 10 results are shown at a time.
+
+## Navigating results
+
+<Steps>
+  <Step title="Type your query">
+    Results appear immediately as you type. No confirmation or network request is needed.
+  </Step>
+  <Step title="Move between results">
+    Use the **Arrow Up** and **Arrow Down** keys to highlight results. The selected result is indicated by an orange left border.
+  </Step>
+  <Step title="Open a result">
+    Press **Enter** or click a result to navigate to it. Repository results open the module view; file results open the file editor directly.
+  </Step>
+</Steps>
+
+## Authentication requirement
+
+Global search is only available when you are logged in. The keyboard listener in `App.tsx` checks for an active session key before opening the overlay:
+
+```typescript
+if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+  e.preventDefault();
+  if (secretKey) setIsSearchOpen(true);
+}
+```
+
+If you are not authenticated, the keyboard shortcut has no effect and the footer CMD+K button opens the search overlay but it will have no data to display.
+
+## Performance
+
+All search filtering happens client-side against the data already loaded into memory. There is no network request during a search query, so results appear with no perceptible latency regardless of how many notes you have.
+
+<Tip>
+  Because search is entirely local, it works offline once your data has been loaded for the current session.
+</Tip>

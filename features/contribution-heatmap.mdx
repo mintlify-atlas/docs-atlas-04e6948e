@@ -1,0 +1,103 @@
+---
+title: "Writing activity heatmap and Pixel Art mode in GitNotes"
+description: "GitNotes shows a GitHub-style activity heatmap of your writing frequency. Enable Pixel Art mode to draw patterns like INVADER or HEART onto your timeline."
+---
+
+The contribution heatmap sits at the top of the Dashboard and gives you a visual overview of your writing activity over time. It aggregates the `updatedAt` timestamps of every file across all your repositories and renders them as a grid of colored cells — darker orange means more files were updated on that day. Below the heatmap, your modules are listed in the card grid.
+
+## What the heatmap shows
+
+Each cell in the grid represents one calendar day. The color intensity maps to how many file updates occurred on that date:
+
+| Updates on a given day | Visual style |
+|---|---|
+| 0 | Muted background (`bg-zenith-border/20`) |
+| 1 | 20% orange opacity |
+| 2–5 | 40% orange opacity |
+| 6–8 | 70% orange opacity |
+| 9 or more | Full orange with a glow shadow |
+
+Hovering over any cell shows a tooltip with the update count for that day.
+
+## Responsive behavior
+
+The number of days displayed adapts to the viewport:
+
+- **Mobile** (< 640px): 154 days (~22 weeks)
+- **Tablet and desktop** (≥ 640px): 364 days (52 weeks)
+
+The grid recalculates on window resize.
+
+## Pixel Art mode
+
+Pixel Art mode lets you draw patterns onto your activity timeline by creating file entries with specific dates. Every pixel you draw is a real data entry stored in the `contribution-art` repository.
+
+<Warning>
+  Pixel Art entries are real records in your database. They count toward your activity totals and persist until the `contribution-art` repository is deleted. Drawing a large pattern will generate many file entries.
+</Warning>
+
+### Entering and exiting Pixel Art mode
+
+Click the **Draw** button in the top-right corner of the heatmap panel. The panel border turns orange and the header label changes to `PIXEL ART // EDIT MODE`. Click **Exit Art Mode** to return to read-only view.
+
+### Drawing a single pixel
+
+With no pattern template selected, clicking any cell in the heatmap draws a single contribution point on that date. A file named `pixel-{date}-{random}.md` is created in the `contribution-art` repository with the content:
+
+```markdown
+# Pixel Art Entry
+
+Automated entry for visual data manipulation.
+Date: {date}
+```
+
+The random suffix allows multiple entries per day, which increases the color intensity of that cell.
+
+### Pattern stamps
+
+Four built-in pixel art patterns are available when Pixel Art mode is active:
+
+<CardGroup cols={4}>
+  <Card title="CHINA">
+    Spells "CHINA" in a pixel-font style across 24 columns.
+  </Card>
+  <Card title="INVADER">
+    An 8-column Space Invader sprite, 7 rows tall.
+  </Card>
+  <Card title="HEART">
+    A 5-column heart shape, 7 rows tall.
+  </Card>
+  <Card title="404">
+    Spells "404" in pixel digits across 14 columns.
+  </Card>
+</CardGroup>
+
+Select a pattern by clicking its name button. The selected pattern button highlights in orange.
+
+### Two-step pattern placement
+
+Placing a pattern uses a two-click flow to prevent accidental deployment:
+
+<Steps>
+  <Step title="First click — preview">
+    Click any cell to set the top-left anchor of the pattern. The pattern overlays the grid as pulsing orange cells so you can see exactly where it will land. The header shows `>> TARGET LOCKED: {date}`.
+  </Step>
+  <Step title="Second click — deploy">
+    Click the same cell again (or any cell in the previewed pattern). A confirmation modal appears showing how many contribution points will be generated. Click **INITIATE** to proceed.
+  </Step>
+  <Step title="Stamping sequence">
+    The entries are created one by one with a 60 ms delay between each, so you can watch the grid fill in cell by cell. The header shows `STAMPING SEQUENCE...` and the Draw button is disabled while stamping.
+  </Step>
+</Steps>
+
+<Tip>
+  If you want to reposition the pattern before committing, simply click a different cell while the preview is active. The anchor updates and the preview moves with it.
+</Tip>
+
+## The `contribution-art` hidden repository
+
+The `contribution-art` repository is created automatically the first time you draw a pixel. It appears in the Dashboard grid like any other module — you can open it, view its files, and delete it. Deleting the repository removes all pixel art entries and clears your drawn activity from the heatmap.
+
+<Note>
+  The heatmap is purely read-only when Pixel Art mode is off. Browsing the heatmap never modifies any data.
+</Note>
